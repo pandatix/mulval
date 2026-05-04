@@ -27,7 +27,7 @@ docker run --rm \
   -v "$WORK_DIR:/work" \
   -w /work \
   --entrypoint sh \
-  pandatix/mulval:latest \
+  "$IMAGE" \
   -c 'graph_gen.sh -l input.P' \
   2>&1
 
