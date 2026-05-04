@@ -1,0 +1,28 @@
+/* MulVAL smoke test input
+   Matches the predicate vocabulary of the installed interaction_rules.P.
+   Topology: internet -> webServer -> fileServer
+   Goal: code execution on fileServer as root.
+*/
+
+/* Attacker entry point — required primitive */
+attackerLocated(internet).
+
+/* Attack goal — derived predicate, wildcard user matches any privilege */
+attackGoal(execCode(fileServer, _)).
+
+/* Network access control */
+hacl(internet,    webServer,  tcp, 80).
+hacl(webServer,   fileServer, tcp, 445).
+hacl(fileServer,  _,          _,   _).
+hacl(H,           H,          _,   _).
+
+/* webServer: Apache with CVE-2021-44228 (Log4Shell) */
+networkServiceInfo(webServer, httpd, tcp, 80, apache).
+vulExists(webServer, 'CVE-2021-44228', httpd).
+vulProperty('CVE-2021-44228', remoteExploit, privEscalation).
+
+/* fileServer: SMB service with CVE-2017-0144 (EternalBlue)
+   remoteExploit + privEscalation means netAccess -> execCode(root) */
+networkServiceInfo(fileServer, smb, tcp, 445, root).
+vulExists(fileServer, 'CVE-2017-0144', smb).
+vulProperty('CVE-2017-0144', remoteExploit, privEscalation).
